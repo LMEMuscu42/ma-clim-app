@@ -7,8 +7,8 @@
 // telle que documentée par les projets libres FireTVRest et uc-intg-firetv.
 //
 // Lancer le script : la télécommande s'ouvre.
-// En widget : petit = ouvre la télécommande ; moyen = 4 boutons rapides.
-// Depuis Raccourcis / Siri : paramètre = home, back, play, sleep, wake, netflix, youtube, prime, tivimate…
+// En widget : petit = clim ; moyen = clim + 4 touches télé.
+// Depuis Raccourcis / Siri : paramètre = home, back, play, sleep, wake, netflix, youtube, prime, tivimate, clim (marche/arrêt)…
 
 const BASE = "https://ma-clim-app.lmemuscu42.workers.dev/";
 const UPDATE_URL = BASE + "tele/ma-tele.js";
@@ -134,6 +134,7 @@ async function handle(m) {
 // ---------- commande rapide (widget, Raccourcis, Siri) ----------
 async function quick(c) {
   c = String(c).toLowerCase().trim();
+  if (c === "clim") return climToggle();
   if (APPS[c]) return app(APPS[c]);
   if (c === "play" || c === "pause") return media("play");
   if (c === "forward" || c === "rewind") return media(c === "rewind" ? "back" : "forward");
@@ -141,34 +142,71 @@ async function quick(c) {
   return nav(c === "ok" ? "select" : c);
 }
 
-// ---------- widget ----------
-const sym = (n, alt) => (SFSymbol.named(n) || SFSymbol.named(alt) || SFSymbol.named("tv")).image;
+// ---------- clim (via le relais en ligne) ----------
+const CLIM_UNIT = "bas";
+function climCfg() { try { const c = JSON.parse(get("clim_cfg") || "{}"); return { url: (c.url || BASE).replace(/\/$/, ""), key: c.key || "" }; } catch (e) { return { url: BASE.replace(/\/$/, ""), key: "" }; } }
+async function climApi(path) {
+  const c = climCfg();
+  if (!c.key) return { ok: false, error: "Ouvre Ma maison, onglet Clim, et entre ta clé" };
+  const r = new Request(`${c.url}${path}${path.includes("?") ? "&" : "?"}unit=${CLIM_UNIT}`);
+  r.headers = { "x-app-key": c.key }; r.timeoutInterval = 8;
+  try { return await r.loadJSON(); } catch (e) { return { ok: false, error: "Relais injoignable" }; }
+}
+async function climToggle() {
+  const st = await climApi("/status");
+  if (!st.ok) return { ok: false, err: st.error };
+  const r = await climApi(`/toggle?power=${st.state.power ? "off" : "on"}`);
+  return r.ok ? { ok: true } : { ok: false, err: r.error };
+}
 
-function widget() {
-  const w = new ListWidget();
-  const g = new LinearGradient();
-  g.colors = [new Color("#13203a"), new Color("#0b1220")];
-  g.locations = [0, 1];
-  w.backgroundGradient = g;
-  w.setPadding(14, 14, 14, 14);
+// ---------- widget ----------
+const MODE_FR = { auto: "Auto", cold: "Froid", hot: "Chaud", wet: "Déshum.", wind: "Ventil." };
+const MODE_COL = { auto: "#2f7df6", cold: "#2f7df6", hot: "#f2762e", wet: "#1fb5a8", wind: "#7c8aa0" };
+const sym = (n, alt) => (SFSymbol.named(n) || SFSymbol.named(alt) || SFSymbol.named("circle.fill")).image;
+
+async function widget() {
+  const fam = config.widgetFamily || "medium";
   const run = c => `scriptable:///run/${encodeURIComponent(Script.name())}${c ? "?cmd=" + c : ""}`;
+  const st = await climApi("/status");
+  const on = st.ok && st.state.power;
+  const mode = st.ok ? st.state.mode || "auto" : "auto";
+
+  const w = new ListWidget();
+  w.backgroundColor = Color.dynamic(new Color("#ffffff"), new Color("#0e1114"));
+  w.setPadding(12, 12, 12, 12);
+  w.refreshAfterDate = new Date(Date.now() + 5 * 60e3);
   w.url = run("");
-  const t = w.addText("Ma télé");
-  t.font = Font.heavySystemFont(18); t.textColor = Color.white();
-  const s = w.addText(IP && TOKEN ? "Fire TV · " + IP : "Touche pour relier");
-  s.font = Font.mediumSystemFont(12); s.textColor = new Color("#93a1b3");
-  w.addSpacer();
-  if (config.widgetFamily !== "small") {
-    const row = w.addStack(); row.spacing = 8;
-    const symImg = n => sym(n, "circle.fill");
-    [["playpause.fill", "play", "#35c8ff"], ["house.fill", "home", "#1f2b40"], ["power", "sleep", "#1f2b40"], ["n.square.fill", "netflix", "#e50914"]].forEach(([sym, c, col]) => {
-      const b = row.addStack(); b.size = new Size(0, 46); b.cornerRadius = 14; b.backgroundColor = new Color(col);
-      b.centerAlignContent(); b.url = run(c); b.addSpacer();
-      const i = b.addImage(symImg(sym)); i.imageSize = new Size(22, 22); i.tintColor = Color.white();
-      b.addSpacer();
-    });
-  } else {
-    const i = w.addImage(sym("appletvremote.gen4.fill", "tv.fill")); i.imageSize = new Size(30, 30); i.tintColor = new Color("#35c8ff");
+  const ink = Color.dynamic(new Color("#10161c"), new Color("#eef2f5"));
+  const mute = Color.dynamic(new Color("#5b6670"), new Color("#9aa6b0"));
+  const row = w.addStack(); row.spacing = 10;
+
+  // Carte clim : fond coloré si allumée, appui = marche / arrêt
+  const c = row.addStack(); c.layoutVertically(); c.cornerRadius = 18; c.setPadding(10, 12, 10, 12);
+  c.backgroundColor = on ? new Color(MODE_COL[mode] || "#2f7df6") : Color.dynamic(new Color("#eef1f4"), new Color("#1c2228"));
+  c.url = run("clim");
+  const col = on ? Color.white() : ink;
+  const h = c.addStack(); h.centerAlignContent();
+  const ti = h.addText("Clim"); ti.font = Font.boldSystemFont(14); ti.textColor = col;
+  h.addSpacer();
+  const pi = h.addImage(sym("power.circle.fill", "power")); pi.imageSize = new Size(22, 22); pi.tintColor = on ? Color.white() : mute;
+  c.addSpacer();
+  const t = c.addText(st.ok && st.state.temp != null ? `${st.state.temp}°` : "–"); t.font = Font.heavyRoundedSystemFont(34); t.textColor = col;
+  const sub = c.addText(st.ok ? (on ? MODE_FR[mode] || "Allumée" : "Éteinte") : (st.error || "Hors ligne"));
+  sub.font = Font.semiboldSystemFont(12); sub.textColor = on ? new Color("#ffffff", 0.85) : mute; sub.lineLimit = 2;
+
+  if (fam !== "small") {
+    // Télé : 4 touches rapides
+    const tv = row.addStack(); tv.layoutVertically(); tv.spacing = 8;
+    const keys = [[["playpause.fill", "play", "#2f7df6"], ["house.fill", "home", null]], [["power", "sleep", null], ["n.square.fill", "netflix", "#141414"]]];
+    for (const line of keys) {
+      const l = tv.addStack(); l.spacing = 8;
+      for (const [n, cmd, bg] of line) {
+        const b = l.addStack(); b.size = new Size(62, 62); b.cornerRadius = 18; b.centerAlignContent(); b.url = run(cmd);
+        b.backgroundColor = bg ? new Color(bg) : Color.dynamic(new Color("#eef1f4"), new Color("#1c2228"));
+        const i = b.addImage(sym(n, "circle.fill")); i.imageSize = new Size(24, 24);
+        i.tintColor = bg ? (cmd === "netflix" ? new Color("#e50914") : Color.white()) : ink;
+      }
+    }
   }
   return w;
 }
@@ -187,11 +225,12 @@ async function checkUpdate() {
 const cmd = args.queryParameters.cmd || args.shortcutParameter;
 
 if (config.runsInWidget) {
-  Script.setWidget(widget());
+  Script.setWidget(await widget());
   Script.complete();
 } else if (cmd) {
   const r = await quick(cmd);
-  if (config.runsWithSiri) Speech.speak(r && r.ok ? "C'est fait" : "Le Fire TV ne répond pas");
+  if (config.runsWithSiri) Speech.speak(r && r.ok ? "C'est fait" : (r && r.err) || "Ça n'a pas marché");
+  else if (!(r && r.ok)) { const al = new Alert(); al.title = "Oups"; al.message = (r && r.err) || "Ça n'a pas marché"; al.addAction("OK"); await al.present(); }
   Script.setShortcutOutput(r && r.ok ? "ok" : (r && r.err) || "erreur");
   Script.complete();
 } else {
