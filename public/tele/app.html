@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Ma télé Fire TV</title>
-<meta name="claude:search" content="Télécommande pour Fire TV sur téléphone, sur fond nuit, avec une télé réaliste dont la lumière d'ambiance suit l'écran et réagit à chaque touche. Pavé directionnel lumineux ou pavé tactile à glisser, retour, accueil, menu, lecture, avance et retour rapide, raccourcis Prime Video, Netflix, TiviMate et YouTube, et clavier pour écrire sur la télé. Dans l’appli, un onglet Clim donne aussi la commande de la climatisation. Mode démo dans le navigateur, vraie commande via l'appli Scriptable sur iPhone.">
+<meta name="claude:search" content="Télécommande pour Fire TV sur téléphone, sur fond nuit, en grand format avec une lumière d'ambiance qui suit l'appli lancée. Pavé directionnel lumineux ou pavé tactile à glisser, retour, accueil, menu, lecture, avance et retour rapide, raccourcis Prime Video, Netflix, TiviMate et YouTube, et clavier pour écrire sur la télé. Dans l’appli, un onglet Clim donne aussi la commande de la climatisation. Mode démo dans le navigateur, vraie commande via l'appli Scriptable sur iPhone.">
 <meta name="theme-color" content="#070b14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.8px
 .round{width:48px;height:48px;border-radius:24px;background:linear-gradient(180deg,#1d2739,#121a29);border:1px solid var(--line);display:grid;place-items:center;flex:none;color:#cdd7e6}
 
 /* La télé */
-#tv{position:relative;margin:22px 4px 0}
+#tv{display:none}
 #halo{position:absolute;inset:-14% -10% -4%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 55%,transparent),transparent);opacity:.75;pointer-events:none;transition:opacity .6s}
 #tv.off #halo{opacity:0}
 #frame{position:relative;aspect-ratio:16/9;border-radius:10px;padding:1.4%;background:linear-gradient(180deg,#30384a,#151a24 40%,#0b0e15);box-shadow:0 1px 0 #ffffff26 inset,0 30px 50px -24px #000}
@@ -56,7 +56,7 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.8px
 #toast.v{opacity:1;transform:translate(-50%,0)}
 
 /* La télécommande */
-#remote{margin-top:26px;padding:20px 18px 22px;border-radius:34px;background:linear-gradient(180deg,#121a29,#0b111c);border:1px solid var(--line);box-shadow:0 1px 0 #ffffff12 inset,0 30px 60px -30px #000}
+#remote{margin-top:18px;padding:20px 18px 22px;border-radius:34px;background:linear-gradient(180deg,#121a29,#0b111c);border:1px solid var(--line);box-shadow:0 1px 0 #ffffff12 inset,0 30px 60px -30px #000}
 #top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .cap{width:52px;height:52px;border-radius:26px;display:grid;place-items:center;flex:none;background:linear-gradient(180deg,#1f293c,#151d2c);border:1px solid var(--line);box-shadow:0 6px 14px -8px #000;transition:transform .1s}
 .cap:active{transform:scale(.93)}
@@ -65,29 +65,29 @@ h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.8px
 #modes button{min-height:40px;padding:0 15px;border-radius:20px;font-size:14px;font-weight:700;color:var(--mute);transition:background .2s,color .2s}
 #modes button[aria-pressed=true]{background:linear-gradient(180deg,#3489ff,#2468d6);color:#fff;box-shadow:0 6px 16px -6px #2f7df6}
 
-#pad{position:relative;width:min(72vw,270px);aspect-ratio:1;margin:22px auto 24px;border-radius:50%;background:radial-gradient(circle at 50% 22%,#263350,#141c2c 62%,#0e1522);box-shadow:0 26px 40px -22px #000,0 0 0 1px #ffffff14 inset,0 -8px 18px #0008 inset;touch-action:none}
+#pad{position:relative;width:min(80vw,320px);aspect-ratio:1;margin:26px auto 28px;border-radius:50%;background:radial-gradient(circle at 50% 22%,#263350,#141c2c 62%,#0e1522);box-shadow:0 26px 40px -22px #000,0 0 0 1px #ffffff14 inset,0 -8px 18px #0008 inset;touch-action:none}
 #ring{position:absolute;inset:0;border-radius:50%;opacity:0;transition:opacity .25s;-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 99%,transparent);mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 99%,transparent)}
 #ring.v{opacity:1;transition:opacity .05s}
 #pad .d{position:absolute;display:grid;place-items:center;color:#9fb0c8;width:30%;height:30%;transition:color .15s}
 #pad .d svg{transition:transform .12s}
 #pad .d.p{color:var(--acc2)}#pad .d.p svg{transform:scale(.82)}
 #u{top:0;left:35%}#dn{bottom:0;left:35%}#l{left:0;top:35%}#r{right:0;top:35%}
-#ok{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle at 50% 28%,#34446a,#1b2640 70%);box-shadow:0 10px 20px -8px #000,0 0 0 1px #ffffff1f inset,0 1px 0 #ffffff30 inset;font-weight:800;font-size:19px;letter-spacing:1px;color:#e6edf7;transition:transform .1s,box-shadow .15s}
+#ok{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle at 50% 28%,#34446a,#1b2640 70%);box-shadow:0 10px 20px -8px #000,0 0 0 1px #ffffff1f inset,0 1px 0 #ffffff30 inset;font-weight:800;font-size:22px;letter-spacing:1px;color:#e6edf7;transition:transform .1s,box-shadow .15s}
 #ok.p{transform:scale(.94);background:radial-gradient(circle at 50% 28%,#59b8ff,#2f7df6 70%);color:#fff;box-shadow:0 0 30px -4px #38d0ff}
 #pad.touch .d,#pad.touch #ok{opacity:0;pointer-events:none}
 #hint{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:var(--mute);font-size:14px;font-weight:600;padding:24%}
 #pad.touch #hint{display:grid}
 #dot{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;background:radial-gradient(#38d0ffaa,#38d0ff00 70%);opacity:0;pointer-events:none}
 
-.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
-.keys button{height:56px;border-radius:28px;display:grid;place-items:center;color:#d5deeb;background:linear-gradient(180deg,#1d2638,#141c2b);border:1px solid var(--line);box-shadow:0 8px 16px -12px #000;transition:transform .1s,color .15s}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.keys button{height:64px;border-radius:32px;display:grid;place-items:center;color:#d5deeb;background:linear-gradient(180deg,#1d2638,#141c2b);border:1px solid var(--line);box-shadow:0 8px 16px -12px #000;transition:transform .1s,color .15s}
 .keys button:active{transform:scale(.95);color:var(--acc2)}
 .keys button.play{background:linear-gradient(180deg,#3489ff,#2468d6);color:#fff;border-color:#ffffff2a;box-shadow:0 10px 24px -10px #2f7df6}
 .keys button.play:active{color:#fff}
 
 h2{font-size:14px;color:var(--mute);font-weight:700;margin:24px 2px 12px}
 #apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#apps button{position:relative;height:60px;border-radius:18px;font-size:19px;overflow:hidden;box-shadow:0 12px 22px -14px #000;transition:transform .1s}
+#apps button{position:relative;height:66px;border-radius:18px;font-size:19px;overflow:hidden;box-shadow:0 12px 22px -14px #000;transition:transform .1s}
 #apps button:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffffff24,transparent 50%);pointer-events:none}
 #apps button:active{transform:scale(.96)}
 .pv{display:block;font-weight:800;letter-spacing:-.3px;line-height:1}.pv i{display:block;width:44%;height:6px;margin:1px auto 0;border-bottom:2.5px solid #7fd0ff;border-radius:0 0 50% 50%}
@@ -295,7 +295,7 @@ const glow = c => document.documentElement.style.setProperty('--glow', c);
 function show() {
   document.querySelectorAll('.t').forEach((s,i)=>s.classList.toggle('f', i===focus));
   const p = POST[focus]; $('hero').style.background = `linear-gradient(160deg,${p[0]},${p[1]})`;
-  $('heroT').textContent = p[2]; glow(p[0]);
+  $('heroT').textContent = p[2]; glow('#2f7df6');
 }
 show();
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('v'); clearTimeout(tt); tt = setTimeout(()=>e.classList.remove('v'), 900); }
