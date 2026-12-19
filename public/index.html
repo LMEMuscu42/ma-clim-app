@@ -21,7 +21,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#stage{position:relative;height:52vh;min-height:330px;background:var(--field);transition:background .6s;padding-top:env(safe-area-inset-top);overflow:hidden}
+#stage{position:relative;height:52vh;min-height:330px;background:var(--field);padding-top:env(safe-area-inset-top);overflow:hidden}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #top{position:absolute;inset:env(safe-area-inset-top) 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;color:#fff;pointer-events:none}
 #top h1{font-size:20px;font-weight:800;margin:0;line-height:1.1}
@@ -244,6 +244,7 @@ function paint(){
   document.documentElement.style.setProperty('--acc', m.c);
   document.documentElement.style.setProperty('--field', col);
   $('stage').style.backgroundColor = col; // Safari iOS ne repeint pas toujours le fond quand seule la variable change
+  R.setClearColor(col, 1); // Safari iOS ne repeint pas le fond derrière la 3D : la 3D peint elle-même la couleur du mode
   document.querySelector('meta[name=theme-color]').content = col;
   pm.color.set(s.mode==='hot'?0xffd2b8:s.mode==='wind'?0xe6ddff:0xd6ecff);
   $('sub').textContent = unit==='haut' ? 'Étage haut' : 'Étage bas';
