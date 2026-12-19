@@ -97,8 +97,6 @@ h2{font-size:14px;color:var(--mute);font-weight:700;margin:24px 2px 12px}
 
 /* Feuilles */
 dialog{width:min(100%,440px);max-width:100%;margin:auto auto 0;border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;background:#0f1726;color:var(--ink);padding:10px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px #0009}
-dialog[open]{animation:up .35s cubic-bezier(.2,.8,.2,1)}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
 dialog::backdrop{background:#02040acc}
 .grab{width:40px;height:5px;border-radius:3px;background:#ffffff26;margin:0 auto 14px}
 dialog h3{margin:0;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.4px}
@@ -117,6 +115,9 @@ input{-webkit-user-select:text;user-select:text;width:100%;height:52px;border-ra
 #found button{min-height:40px;padding:0 14px;border-radius:20px;background:#2f7df622;color:#a9cbff;font-weight:700}
 #msg{min-height:22px;font-size:14px;font-weight:700;margin-top:14px}
 #msg.ok{color:var(--ok)}#msg.bad{color:var(--bad)}
+.pair{display:block;width:100%;min-height:52px;margin-top:14px;border-radius:16px;background:linear-gradient(180deg,#3489ff,#2468d6);color:#fff;font-weight:800;font-size:17px}
+.pair[hidden],#err[hidden]{display:none}
+#err{margin-top:12px;padding:10px 14px;border-radius:14px;background:#ff6b6b22;color:#ffb3b3;font-size:13px;-webkit-user-select:text;user-select:text}
 small{display:block;color:var(--mute);font-size:13px;margin-top:12px;line-height:1.45}
 /* Onglets Clim / Télé (dans l'appli) */
 #tabs{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 20px calc(8px + env(safe-area-inset-bottom));background:#0b111cf0;border-top:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -148,6 +149,8 @@ body.clim #app{display:none}
     </button>
   </header>
 
+  <button id="pairBtn" class="pair" hidden>Relier le Fire TV</button>
+  <div id="err" hidden></div>
   <div id="tv" aria-hidden="true">
     <div id="halo"></div>
     <div id="frame"><div id="scr">
@@ -236,6 +239,7 @@ body.clim #app{display:none}
 </div></nav>
 
 <script>
+window.onerror = (m, src, l) => { const e = document.getElementById('err'); if (e) { e.hidden = false; e.textContent = 'Erreur : ' + m + ' (ligne ' + l + ')'; } };
 {
 const $ = id => document.getElementById(id);
 const YT = '<svg width="28" height="20" viewBox="0 0 28 20"><rect width="28" height="20" rx="6" fill="#ff0033"/><path d="M11 5.5l7.5 4.5-7.5 4.5z" fill="#fff"/></svg>';
@@ -281,6 +285,7 @@ function status(txt, cls) {
     else { txt = 'Fire TV relié'; cls = 'ok'; }
   }
   st.className = cls; st.lastChild.textContent = txt;
+  $('pairBtn').hidden = !(native && !state.paired);
 }
 status();
 
@@ -400,6 +405,7 @@ $('close2').onclick = () => $('type').close();
 const msg = (t, c='') => { $('msg').textContent = t; $('msg').className = c; };
 function openSetup() { $('ip').value = state.ip || ''; msg(native ? '' : 'Démo : dans l\'appli Scriptable, ces boutons parlent vraiment au Fire TV.'); if (!$('setup').open) $('setup').showModal(); }
 $('gear').onclick = openSetup;
+$('pairBtn').onclick = openSetup;
 $('close1').onclick = () => $('setup').close();
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 $('saveIp').onclick = async () => { state.ip = $('ip').value.trim(); await call('setIp', {ip:state.ip}); msg('Adresse enregistrée', 'ok'); status(); };
@@ -427,13 +433,12 @@ $('verify').onclick = async () => {
 };
 /* ---------- onglets Clim / Télé ---------- */
 const hosted = /workers\.dev$/.test(location.hostname);
-let climSeen = '', askedPair = false;
+let climSeen = '';
 function tab(t) {
   document.body.classList.toggle('clim', t === 'clim');
   $('tClim').setAttribute('aria-selected', t === 'clim'); $('tTv').setAttribute('aria-selected', t !== 'clim');
   if (t === 'clim' && !$('climf')) { const f = document.createElement('iframe'); f.id = 'climf'; f.title = 'Ma clim'; f.src = '../'; document.body.prepend(f); }
   try { localStorage.setItem('maison.tab', t); } catch(e) {}
-  if (t !== 'clim' && native && !state.paired && !askedPair) { askedPair = true; openSetup(); }
 }
 function tabsOn() {
   if (document.body.classList.contains('tabs')) return;
@@ -450,7 +455,6 @@ window.__init = s => {
   native = true; state = s; status();
   if (s.clim) { try { if (!localStorage.getItem('clim.cfg')) localStorage.setItem('clim.cfg', s.clim); climSeen = s.clim; } catch(e) {} }
   if (s.tabs || hosted) tabsOn();
-  if (!s.paired && !askedPair && !document.body.classList.contains('clim')) { askedPair = true; openSetup(); }
 };
 }
 </script>
