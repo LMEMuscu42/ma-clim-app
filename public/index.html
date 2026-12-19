@@ -30,6 +30,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #read{position:absolute;left:18px;bottom:16px;color:#fff;pointer-events:none}
 #read b{font-size:52px;font-weight:800;line-height:1;letter-spacing:-1px}
 #read span{display:block;font-size:15px;font-weight:600;opacity:.9}
+#units[hidden]{display:none}
 #units{position:absolute;right:16px;bottom:16px;display:flex;background:#00000033;border-radius:24px;padding:4px}
 #units button{min-height:40px;padding:0 16px;border-radius:20px;color:#fff;font-weight:600;background:none}
 #units button[aria-pressed=true]{background:#fff;color:#10161c}
@@ -65,10 +66,10 @@ input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12p
 <body>
 <section id="stage">
   <canvas id="c" aria-label="La clim en 3D. Glisse pour la tourner."></canvas>
-  <div id="top"><div><h1>Ma clim</h1><p id="sub">Étage haut</p></div>
+  <div id="top"><div><h1>Ma clim</h1><p id="sub">Étage bas</p></div>
     <button id="gear" aria-label="Réglages de connexion"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   <div id="read"><b id="big">21°</b><span id="what">Éteinte</span></div>
-  <div id="units" role="group" aria-label="Choisir la clim">
+  <div id="units" role="group" aria-label="Choisir la clim" hidden>
     <button data-u="haut" aria-pressed="true">Haut</button><button data-u="bas" aria-pressed="false">Bas</button>
   </div>
 </section>
@@ -113,7 +114,7 @@ $('opts').innerHTML = OPTS.map(o => `<button data-k="${o.k}" aria-pressed="false
 
 const blank = () => ({power:false, temp:21, mode:'cold', fan:'auto', swing:false, eco:false, sleep:false, health:false, room:null});
 const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let unit = store.get('clim.unit','haut') === 'bas' ? 'bas' : 'haut';
+let unit = 'bas'; // une seule clim reliée : celle du bas
 const saved = store.get('clim.units', {});
 const units = {haut:{...blank(), ...saved.haut}, bas:{...blank(), ...saved.bas}};
 let cfg = store.get('clim.cfg', {url:'', key:''});
@@ -307,7 +308,7 @@ $('gear').onclick = () => {$('wurl').value=cfg.url;$('wkey').value=cfg.key;$('dl
 $('cfg').addEventListener('submit', e => {if(!e.submitter || e.submitter.value==='ok'){cfg={url:$('wurl').value.trim(), key:$('wkey').value.trim()};store.set('clim.cfg',cfg);pull();}});
 // Raccourcis : ?unit=bas&power=on (pour les Raccourcis iPhone / le widget)
 const q = new URLSearchParams(location.search);
-if(q.get('unit')==='bas'||q.get('unit')==='haut') unit=q.get('unit');
+// unit reste 'bas' (une seule clim)
 paint(); pull();
 if(q.get('power')) send({power:q.get('power')==='on'});
 setInterval(()=>{if(!document.hidden) pull();}, 30000);
