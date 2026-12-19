@@ -27,9 +27,11 @@ const CODES = {
   sleep: 'sleep',
   health: 'health',
 };
-// valeur de l'appli -> valeur Tuya (à ajuster d'après /spec)
-const MODES = { auto: 'auto', cold: 'cold', hot: 'hot', wet: 'wet', wind: 'wind' };
-const FANS = { auto: 'auto', low: 'low', middle: 'middle', high: 'high' };
+// valeur de l'appli -> valeur Tuya (vérifié sur la clim Airton le 19/12 : mode heat/fan, ventilation mid)
+const MODES = { auto: 'auto', cold: 'cold', hot: 'heat', wet: 'wet', wind: 'fan' };
+const FANS = { auto: 'auto', low: 'low', middle: 'mid', high: 'high' };
+// valeurs Tuya en plus -> bouton le plus proche dans l'appli
+const FANS_BACK = { low_mid: 'low', mid_high: 'high', mute: 'low', middle: 'middle' };
 
 const enc = new TextEncoder();
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -78,28 +80,56 @@ async function getToken(env) {
   return cached.token;
 }
 
-const scale = env => Number(env.TEMP_SCALE || 1);
+// Ce que la clim accepte vraiment (lu une fois via /specification puis gardé en mémoire)
+const specs = {};
+async function getSpec(env, id) {
+  if (!specs[id]) {
+    const r = await tuya(env, 'GET', `/v1.0/iot-03/devices/${id}/specification`);
+    const fn = {};
+    for (const f of [...(r.status || []), ...(r.functions || [])]) {
+      let v = {}; try { v = JSON.parse(f.values || '{}'); } catch {}
+      fn[f.code] = v;
+    }
+    specs[id] = { fn, cmd: new Set((r.functions || []).map(f => f.code)) };
+  }
+  return specs[id];
+}
+// Facteur de température : la clim Airton envoie 210 pour 21 °C (scale 1 = un chiffre après la virgule)
+function scale(env, spec) {
+  const v = spec?.fn?.[CODES.temp];
+  if (v && typeof v.scale === 'number') return 10 ** v.scale;
+  return Number(env.TEMP_SCALE || 1);
+}
 const back = (map, v) => Object.keys(map).find(k => map[k] === v);
 
-function toState(list, env) {
+function toState(list, env, spec) {
   const v = Object.fromEntries(list.map(x => [x.code, x.value]));
   const s = {};
   for (const [k, code] of Object.entries(CODES)) if (code in v) s[k] = v[code];
-  if (s.temp != null) s.temp = Math.round(s.temp / scale(env));
-  if (s.room != null) s.room = Math.round(s.room / scale(env));
+  const k = scale(env, spec);
+  if (s.temp != null) s.temp = Math.round(s.temp / k);
+  if (s.room != null) s.room = Math.round(s.room / k);
   if (s.mode != null) s.mode = back(MODES, s.mode) ?? 'auto';
-  if (s.fan != null) s.fan = back(FANS, s.fan) ?? 'auto';
+  if (s.fan != null) s.fan = back(FANS, s.fan) ?? FANS_BACK[s.fan] ?? 'auto';
   return s;
 }
 
-function toCommands(set, env) {
-  return Object.entries(set)
-    .filter(([k]) => CODES[k] && k !== 'room')
-    .map(([k, value]) => ({
-      code: CODES[k],
-      value: k === 'temp' ? value * scale(env) : k === 'mode' ? MODES[value] : k === 'fan' ? FANS[value] : value,
-    }));
+// Transforme les réglages de l'appli en commandes Tuya ; ce que la clim ne connaît pas est mis de côté
+function toCommands(set, env, spec) {
+  const commands = [], skipped = [];
+  for (const [k, value] of Object.entries(set)) {
+    if (!CODES[k] || k === 'room') continue;
+    if (spec && !spec.cmd.has(CODES[k])) { skipped.push(k); continue; }
+    const v = k === 'temp' ? Math.round(value * scale(env, spec))
+      : k === 'mode' ? MODES[value] : k === 'fan' ? FANS[value] : value;
+    if (v === undefined) { skipped.push(k); continue; }
+    commands.push({ code: CODES[k], value: v });
+  }
+  return { commands, skipped };
 }
+const NAMES = { swing: 'le balayage', eco: 'le mode éco', sleep: 'le mode nuit', health: 'le mode santé', fan: 'cette vitesse', mode: 'ce mode', temp: 'la température', power: 'marche/arrêt' };
+// Si la spécification ne se lit pas (droits Tuya), on envoie quand même
+const trySpec = (env, id) => getSpec(env, id).catch(() => null);
 
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type,x-app-key', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'content-type': 'application/json' } });
@@ -119,16 +149,20 @@ export default {
       if (!id) return json({ ok: false, error: `pas de Device ID pour « ${unit || 'haut'} »` }, 400);
 
       if (url.pathname === '/status') {
-        return json({ ok: true, state: toState(await tuya(env, 'GET', `/v1.0/iot-03/devices/${id}/status`), env) });
+        const spec = await trySpec(env, id);
+        return json({ ok: true, state: toState(await tuya(env, 'GET', `/v1.0/iot-03/devices/${id}/status`), env, spec) });
       }
       if (url.pathname === '/spec') {
         return json({ ok: true, spec: await tuya(env, 'GET', `/v1.0/iot-03/devices/${id}/specification`) });
       }
       if (url.pathname === '/command' && body) {
-        const commands = toCommands(body.set || {}, env);
-        if (!commands.length) return json({ ok: false, error: 'rien à envoyer' }, 400);
+        const { commands, skipped } = toCommands(body.set || {}, env, await trySpec(env, id));
+        if (!commands.length) {
+          const what = skipped.map(k => NAMES[k] || k).join(', ');
+          return json({ ok: false, error: what ? `ta clim ne gère pas ${what}` : 'rien à envoyer' }, 400);
+        }
         await tuya(env, 'POST', `/v1.0/iot-03/devices/${id}/commands`, { commands });
-        return json({ ok: true, sent: commands });
+        return json({ ok: true, sent: commands, skipped });
       }
       // Raccourcis iPhone : /toggle?unit=haut&power=on&key=...
       if (url.pathname === '/toggle') {
