@@ -1,0 +1,5 @@
+TUYA_ID=xxxxxxxxxxxxxxxx # Access ID du projet Tuya
+TUYA_SECRET=xxxxxxxxxxxxxxxx # Access Secret du projet Tuya
+DEVICE_HAUT=xxxxxxxxxxxxxxxx # Device ID de la clim du haut
+DEVICE_BAS=xxxxxxxxxxxxxxxx # Device ID de la clim du bas
+APP_KEY=change-moi # mot de passe que tu inventes pour l'appli

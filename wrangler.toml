@@ -1,0 +1,11 @@
+name = "ma-clim-app"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+# L'appli (public/) est servie à la racine, le relais répond sur /status, /command, /toggle, /spec
+[assets]
+directory = "./public"
+
+[vars]
+TUYA_HOST = "https://openapi.tuyaeu.com"
+TEMP_SCALE = "1"

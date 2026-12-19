@@ -1,0 +1,19 @@
+{
+  "name": "ma-clim-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Télécommande 3D pour clim Airton (Smart Life / Tuya) sur iPhone",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": {
+    "bindings": {
+      "TUYA_ID": { "description": "**Access ID** de ton projet sur [platform.tuya.com](https://platform.tuya.com) (Cloud > ton projet > Overview)." },
+      "TUYA_SECRET": { "description": "**Access Secret** du même projet Tuya." },
+      "DEVICE_HAUT": { "description": "**Device ID** de la clim du haut (Cloud > ton projet > Devices)." },
+      "DEVICE_BAS": { "description": "**Device ID** de la clim du bas. Si tu n'en as qu'une, remets le même." },
+      "APP_KEY": { "description": "Un mot de passe que tu inventes. Tu le taperas une fois dans l'appli." },
+      "TUYA_HOST": { "description": "Laisse tel quel. Si tes clims n'apparaissent pas, essaie `https://openapi-weaz.tuyaeu.com`." },
+      "TEMP_SCALE": { "description": "Laisse `1`. Mets `10` seulement si la clim affiche 210° au lieu de 21°." }
+    }
+  }
+}
