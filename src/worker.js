@@ -136,12 +136,42 @@ const trySpec = (env, id) => getSpec(env, id).catch(() => null);
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type,x-app-key', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'content-type': 'application/json' } });
 
+const WIDGET_MODES = ['auto', 'cold', 'hot', 'wet', 'wind'];
+async function widgetRoute(req, url, env) {
+  const id = env.DEVICE_BAS;
+  if (!id) return json({ ok: false, error: 'pas de Device ID pour « bas »' }, 400);
+  try {
+    if (url.pathname === '/widget/status' && req.method === 'GET') {
+      const spec = await trySpec(env, id);
+      const s = toState(await tuya(env, 'GET', `/v1.0/iot-03/devices/${id}/status`), env, spec);
+      return json({ ok: true, state: { power: !!s.power, temp: s.temp ?? null, room: s.room ?? null, mode: s.mode ?? 'auto' } });
+    }
+    if (url.pathname === '/widget/command' && req.method === 'POST') {
+      const set = (await req.json().catch(() => ({}))).set || {};
+      const safe = {};
+      if (typeof set.power === 'boolean') safe.power = set.power;
+      if (Number.isInteger(set.temp) && set.temp >= 16 && set.temp <= 30) safe.temp = set.temp;
+      if (WIDGET_MODES.includes(set.mode)) safe.mode = set.mode;
+      const { commands } = toCommands(safe, env, await trySpec(env, id));
+      if (!commands.length) return json({ ok: false, error: 'rien à envoyer' }, 400);
+      await tuya(env, 'POST', `/v1.0/iot-03/devices/${id}/commands`, { commands });
+      return json({ ok: true });
+    }
+    return json({ ok: false, error: 'route inconnue' }, 404);
+  } catch (e) {
+    return json({ ok: false, error: e.message }, 502);
+  }
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
     const url = new URL(req.url);
     const key = req.headers.get('x-app-key') || url.searchParams.get('key');
     if (!env.TUYA_ID || !env.TUYA_SECRET) return json({ ok: false, error: 'TUYA_ID / TUYA_SECRET manquants dans Cloudflare' }, 500);
+    // Widget Claude (écran d'accueil iPhone) : il ne peut pas garder de clé, donc accès sans clé
+    // mais limité à la clim du bas et à marche/arrêt, température 16-30 °C et mode.
+    if (url.pathname.startsWith('/widget/')) return widgetRoute(req, url, env);
     if (!env.APP_KEY || key !== env.APP_KEY) return json({ ok: false, error: 'clé d’appli incorrecte' }, 401);
     try {
       let unit = url.searchParams.get('unit');
