@@ -18,10 +18,10 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1114);--ink:light-dark(#10161c,#eef2f5);--mute:light-dark(#5b6670,#9aa6b0);--chip:light-dark(#eef1f4,#1c2228);--line:light-dark(#dfe4e9,#262d34);--acc:#2f7df6;--field:#2f7df6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow-y:hidden}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#stage{position:relative;height:52vh;min-height:330px;background:var(--field);padding-top:env(safe-area-inset-top);overflow:hidden}
+#stage{position:relative;flex:1 1 auto;min-height:170px;background:var(--field);padding-top:env(safe-area-inset-top);overflow:hidden}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #top{position:absolute;inset:env(safe-area-inset-top) 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;color:#fff;pointer-events:none}
 #top h1{font-size:20px;font-weight:800;margin:0;line-height:1.1}
@@ -34,20 +34,21 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #units{position:absolute;right:16px;bottom:16px;display:flex;background:#00000033;border-radius:24px;padding:4px}
 #units button{min-height:40px;padding:0 16px;border-radius:20px;color:#fff;font-weight:600;background:none}
 #units button[aria-pressed=true]{background:#fff;color:#10161c}
-main{max-width:620px;margin:0 auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom))}
+main{flex:none;width:100%;max-width:620px;margin:0 auto;padding:14px 16px calc(10px + env(safe-area-inset-bottom))}
 #row1{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
 #power{width:76px;height:76px;border-radius:38px;background:var(--chip);display:grid;place-items:center;transition:.25s}
 #power.on{background:var(--acc);color:#fff;box-shadow:0 8px 24px -8px var(--acc)}
 #temp{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;background:var(--chip);border-radius:20px;height:76px}
 #temp button{height:76px;font-size:28px;font-weight:600;background:none}
 #temp output{text-align:center;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
-h2{font-size:13px;color:var(--mute);font-weight:600;margin:20px 0 8px}
+h2{font-size:13px;color:var(--mute);font-weight:600;margin:12px 0 6px}
 .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg button{min-height:52px;border-radius:14px;background:var(--chip);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
 .seg button svg{width:20px;height:20px}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-#status{margin-top:22px;font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}
+#status{margin-top:10px;font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}
 #status i{width:8px;height:8px;border-radius:4px;background:#e0a100;flex:none}
 #status.live i{background:#1fae5b}
 #status.err i{background:#e5484d}
@@ -81,7 +82,7 @@ input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12p
   </div>
   <h2>Mode</h2><div class="seg" id="mode"></div>
   <h2>Ventilation</h2><div class="seg four" id="fan"></div>
-  <h2>Options</h2><div class="seg four" id="opts"></div>
+  <h2>Options</h2><div class="seg three" id="opts"></div>
   <div id="status"><i></i><span id="stxt">Mode démo : rien n'est envoyé à la clim.</span></div>
 </main>
 
@@ -106,7 +107,7 @@ const MODES = [
   {k:'wet',  n:'Déshum.', c:'#0f9b86', i:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>'},
   {k:'wind', n:'Ventil.', c:'#7b5cf0', i:'<path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h7"/>'}];
 const FANS = [{k:'auto',n:'Auto'},{k:'low',n:'Doux'},{k:'middle',n:'Moyen'},{k:'high',n:'Fort'}];
-const OPTS = [{k:'swing',n:'Balayage'},{k:'eco',n:'Éco'},{k:'sleep',n:'Nuit'},{k:'health',n:'Santé'}];
+const OPTS = [{k:'eco',n:'Éco'},{k:'sleep',n:'Nuit'},{k:'health',n:'Santé'}];
 const ico = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 $('mode').innerHTML = MODES.map(m => `<button data-k="${m.k}" aria-pressed="false">${ico(m.i)}${m.n}</button>`).join('');
 $('fan').innerHTML = FANS.map(f => `<button data-k="${f.k}" aria-pressed="false">${f.n}</button>`).join('');
