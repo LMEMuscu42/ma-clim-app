@@ -90,7 +90,7 @@ input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12p
     <p>Tape la clé d'appli (APP_KEY) que tu as inventée. L'adresse est déjà remplie si tu as ouvert l'appli depuis ton relais.</p>
     <label for="wurl">Adresse du relais</label><input id="wurl" type="url" placeholder="https://ma-clim.xxx.workers.dev" autocomplete="off">
     <label for="wkey">Clé d'appli</label><input id="wkey" type="password" autocomplete="off">
-    <div class="acts"><button value="cancel" type="submit">Annuler</button><button class="main" id="save" type="submit" value="ok">Enregistrer</button></div>
+    <div class="acts"><button value="cancel" type="button" onclick="this.closest('dialog').close()">Annuler</button><button class="main" id="save" type="submit" value="ok">Enregistrer</button></div>
   </form>
 </dialog>
 
@@ -304,7 +304,7 @@ $('fan').onclick = e => {const b=e.target.closest('button'); if(b) send({fan:b.d
 $('opts').onclick = e => {const b=e.target.closest('button'); if(b) send({[b.dataset.k]:!S()[b.dataset.k]});};
 $('units').onclick = e => {const b=e.target.closest('button'); if(b && b.dataset.u!==unit){if(timer) flush(); unit=b.dataset.u;paint();pull();}};
 $('gear').onclick = () => {$('wurl').value=cfg.url;$('wkey').value=cfg.key;$('dlg').showModal();};
-$('cfg').addEventListener('submit', e => {if(e.submitter?.value==='ok'){cfg={url:$('wurl').value.trim(), key:$('wkey').value.trim()};store.set('clim.cfg',cfg);pull();}});
+$('cfg').addEventListener('submit', e => {if(!e.submitter || e.submitter.value==='ok'){cfg={url:$('wurl').value.trim(), key:$('wkey').value.trim()};store.set('clim.cfg',cfg);pull();}});
 // Raccourcis : ?unit=bas&power=on (pour les Raccourcis iPhone / le widget)
 const q = new URLSearchParams(location.search);
 if(q.get('unit')==='bas'||q.get('unit')==='haut') unit=q.get('unit');
