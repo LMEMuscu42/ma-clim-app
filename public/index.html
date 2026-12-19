@@ -268,12 +268,14 @@ async function api(path, body){
   return j;
 }
 // Les commandes sont regroupées 350 ms puis envoyées à la clim qui était affichée au moment de l'appui
-let pending = {}, pendingUnit = null, timer = null, busy = 0, lastSend = 0, edits = 0;
+let pending = {}, pendingUnit = null, timer = null, busy = 0, lastSend = 0, edits = 0, confirm = null;
+const HOLD = 15000;
 async function flush(){
   clearTimeout(timer); timer = null;
   const p = pending, u = pendingUnit; pending = {}; pendingUnit = null;
   if(!u || !Object.keys(p).length) return;
   busy++; lastSend = Date.now();
+  clearTimeout(confirm); confirm = setTimeout(pull, HOLD + 500); // relecture une fois la clim à jour
   try{await api('/command',{unit:u, set:p});status('live','Connectée · commande envoyée');}
   catch(e){status('err','Pas envoyé : '+e.message);}
   finally{busy--;}
@@ -290,7 +292,9 @@ function send(patch){
 const merge = (s, st) => {for(const [k,v] of Object.entries(st||{})) if(v!==undefined && v!==null || k==='room') s[k]=v;};
 async function pull(){
   if(!live()) return status('', "Mode démo : rien n'est envoyé à la clim. Touche la roue pour entrer ta clé.");
-  if(timer || busy || Date.now()-lastSend < 4000) return; // ne pas écraser une commande en cours
+  // La clim met plusieurs secondes à renvoyer son nouvel état au cloud Tuya :
+  // pendant 15 s après une commande, on garde ce qui est affiché au lieu de relire un état périmé.
+  if(timer || busy || Date.now()-lastSend < HOLD) return;
   const u = unit, e0 = edits;
   try{const j=await api('/status?unit='+u);if(edits!==e0) return; // une commande a été donnée pendant la lecture
     merge(units[u], j.state);if(u===unit)paint();status('live','Connectée à la clim '+(u==='haut'?'du haut':'du bas'));}
