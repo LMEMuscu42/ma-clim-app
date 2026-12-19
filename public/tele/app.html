@@ -225,7 +225,7 @@ body.native #climf{top:max(100px,calc(env(safe-area-inset-top) + 44px));height:c
     <div class="btns"><button class="b main" id="verify">Valider le code</button><button class="b" id="close1">Fermer</button></div>
   </div></div>
   <div id="msg" role="status"></div>
-  <small>L'adresse est aussi dans le Fire TV : Paramètres, Mon Fire TV, À propos, Réseau. Le volume reste sur la vraie télécommande, le Fire TV ne le partage pas sur le réseau.</small>
+  <small><b id="ver"></b> L'adresse est aussi dans le Fire TV : Paramètres, Mon Fire TV, À propos, Réseau. Le volume reste sur la vraie télécommande, le Fire TV ne le partage pas sur le réseau.</small>
 </dialog>
 
 <dialog id="type">
@@ -455,7 +455,7 @@ function tabsOn() {
 }
 if (hosted) tabsOn();
 window.__init = s => {
-  native = true; document.body.classList.add('native'); state = s; status();
+  native = true; document.body.classList.add('native'); state = s; status(); if (s.v) $('ver').textContent = 'Version ' + s.v;
   if (s.clim) { try { if (!localStorage.getItem('clim.cfg')) localStorage.setItem('clim.cfg', s.clim); climSeen = s.clim; } catch(e) {} }
   if (s.tabs || hosted) tabsOn();
 };

@@ -71,7 +71,7 @@ footer a{color:#9fc2ff}
 {
 const base = location.origin + location.pathname.replace(/[^/]*$/, '');
 const snip = `// Installe « Ma maison » (clim + télé)
-const code = await new Request("${base}ma-tele.js").loadString();
+const code = await new Request("${base}ma-tele.js?t=" + Date.now()).loadString();
 const fm = module.filename.includes("Mobile Documents") ? FileManager.iCloud() : FileManager.local();
 const dest = fm.joinPath(fm.documentsDirectory(), "Ma maison.js");
 fm.writeString(dest, code);
