@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Ma télé Fire TV</title>
+<meta name="claude:search" content="Télécommande pour Fire TV sur téléphone, sur fond nuit, avec une télé réaliste dont la lumière d'ambiance suit l'écran et réagit à chaque touche. Pavé directionnel lumineux ou pavé tactile à glisser, retour, accueil, menu, lecture, avance et retour rapide, raccourcis Prime Video, Netflix, TiviMate et YouTube, et clavier pour écrire sur la télé. Dans l’appli, un onglet Clim donne aussi la commande de la climatisation. Mode démo dans le navigateur, vraie commande via l'appli Scriptable sur iPhone.">
+<meta name="theme-color" content="#070b14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@property --glow{syntax:'<color>';inherits:true;initial-value:#2f7df6}
+:root{color-scheme:dark;--bg:#070b14;--ink:#f1f5fb;--mute:#8c9ab0;--line:#ffffff14;--acc:#2f7df6;--acc2:#38d0ff;--ok:#3ddc97;--bad:#ff6b6b;--glow:#2f7df6}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;background:radial-gradient(130% 60% at 50% 0%,color-mix(in srgb,var(--glow) 26%,#070b14) 0%,#070b14 62%) fixed,#070b14;transition:--glow .8s}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
+svg{display:block}
+#app{max-width:440px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 4px}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.8px}
+#st{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:4px 12px 4px 10px;border-radius:20px;background:#ffffff0d;border:1px solid var(--line);font-size:13px;color:#c7d2e2;font-weight:600}
+#st i{width:8px;height:8px;border-radius:4px;background:var(--mute)}
+#st.ok i{background:var(--ok);box-shadow:0 0 0 3px #3ddc9733}#st.bad i{background:var(--bad);box-shadow:0 0 0 3px #ff6b6b33}#st.demo i{background:#f5b94a;box-shadow:0 0 0 3px #f5b94a33}
+.round{width:48px;height:48px;border-radius:24px;background:linear-gradient(180deg,#1d2739,#121a29);border:1px solid var(--line);display:grid;place-items:center;flex:none;color:#cdd7e6}
+
+/* La télé */
+#tv{position:relative;margin:22px 4px 0}
+#halo{position:absolute;inset:-14% -10% -4%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 55%,transparent),transparent);opacity:.75;pointer-events:none;transition:opacity .6s}
+#tv.off #halo{opacity:0}
+#frame{position:relative;aspect-ratio:16/9;border-radius:10px;padding:1.4%;background:linear-gradient(180deg,#30384a,#151a24 40%,#0b0e15);box-shadow:0 1px 0 #ffffff26 inset,0 30px 50px -24px #000}
+#scr{position:relative;width:100%;height:100%;border-radius:4px;overflow:hidden;background:#020306;container-type:inline-size}
+#gloss{position:absolute;inset:0;background:linear-gradient(115deg,#ffffff12 0%,#ffffff05 38%,transparent 38.2%);pointer-events:none;z-index:5}
+#stand{display:flex;justify-content:center}
+#stand:before{content:"";width:30%;height:10px;margin-top:-1px;border-radius:0 0 6px 6px;background:linear-gradient(#202737,#0c1018)}
+#ui{position:absolute;inset:0;padding:3.6cqw 4.6cqw;transform-origin:center;transition:transform .45s cubic-bezier(.5,0,.3,1),opacity .45s;background:#0a0f1a}
+#tv.off #ui,#tv.off #splash{transform:scaleY(.005) scaleX(.6);opacity:0}
+#nav{display:flex;gap:4cqw;align-items:center;font-size:3.1cqw;font-weight:700;color:#ffffff99}
+#nav b{color:#fff}#nav span:last-child{margin-left:auto;font-weight:600}
+#hero{position:relative;height:17cqw;margin:2.4cqw 0 2.8cqw;border-radius:2cqw;overflow:hidden;background:linear-gradient(160deg,#ff9a5a,#3b1f6e)}
+#hero:before{content:"";position:absolute;width:13cqw;height:13cqw;right:10cqw;top:1.6cqw;border-radius:50%;background:radial-gradient(#fff3d6,#ffd08a88 60%,transparent 62%)}
+#hero:after{content:"";position:absolute;inset:0;background:linear-gradient(172deg,transparent 62%,#0007 62.3%),linear-gradient(transparent 50%,#000a)}
+#hero p{position:absolute;left:3cqw;bottom:2.4cqw;margin:0;z-index:1;font-size:4.2cqw;font-weight:800;line-height:1;color:#fff}
+#hero p small{display:block;font-size:2.6cqw;font-weight:600;opacity:.8;margin-top:1cqw}
+.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2.2cqw;margin-bottom:2.4cqw}
+.t{aspect-ratio:16/9;border-radius:1.4cqw;transition:transform .18s,box-shadow .18s;position:relative}
+.t.f{transform:scale(1.14);z-index:2;box-shadow:0 0 0 .6cqw #fff,0 2cqw 4cqw #000c}
+#splash{position:absolute;inset:0;display:grid;place-items:center;font-size:7cqw;opacity:0;transition:opacity .35s,transform .45s;pointer-events:none;z-index:3}
+#splash.v{opacity:1}
+#splash span{transform:scale(.8);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+#splash.v span{transform:scale(1.25)}
+#toast{position:absolute;left:50%;bottom:6%;z-index:4;transform:translate(-50%,6px);background:#000c;border:1px solid #ffffff26;padding:.6cqw 2.6cqw;border-radius:20px;font-size:max(12px,3cqw);font-weight:700;white-space:nowrap;opacity:0;transition:.25s}
+#toast.v{opacity:1;transform:translate(-50%,0)}
+
+/* La télécommande */
+#remote{margin-top:26px;padding:20px 18px 22px;border-radius:34px;background:linear-gradient(180deg,#121a29,#0b111c);border:1px solid var(--line);box-shadow:0 1px 0 #ffffff12 inset,0 30px 60px -30px #000}
+#top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cap{width:52px;height:52px;border-radius:26px;display:grid;place-items:center;flex:none;background:linear-gradient(180deg,#1f293c,#151d2c);border:1px solid var(--line);box-shadow:0 6px 14px -8px #000;transition:transform .1s}
+.cap:active{transform:scale(.93)}
+#pw{color:#ff7d7d}#pw.on{color:var(--ok)}
+#modes{display:flex;background:#0a0f19;border:1px solid var(--line);border-radius:24px;padding:4px}
+#modes button{min-height:40px;padding:0 15px;border-radius:20px;font-size:14px;font-weight:700;color:var(--mute);transition:background .2s,color .2s}
+#modes button[aria-pressed=true]{background:linear-gradient(180deg,#3489ff,#2468d6);color:#fff;box-shadow:0 6px 16px -6px #2f7df6}
+
+#pad{position:relative;width:min(72vw,270px);aspect-ratio:1;margin:22px auto 24px;border-radius:50%;background:radial-gradient(circle at 50% 22%,#263350,#141c2c 62%,#0e1522);box-shadow:0 26px 40px -22px #000,0 0 0 1px #ffffff14 inset,0 -8px 18px #0008 inset;touch-action:none}
+#ring{position:absolute;inset:0;border-radius:50%;opacity:0;transition:opacity .25s;-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 99%,transparent);mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 99%,transparent)}
+#ring.v{opacity:1;transition:opacity .05s}
+#pad .d{position:absolute;display:grid;place-items:center;color:#9fb0c8;width:30%;height:30%;transition:color .15s}
+#pad .d svg{transition:transform .12s}
+#pad .d.p{color:var(--acc2)}#pad .d.p svg{transform:scale(.82)}
+#u{top:0;left:35%}#dn{bottom:0;left:35%}#l{left:0;top:35%}#r{right:0;top:35%}
+#ok{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle at 50% 28%,#34446a,#1b2640 70%);box-shadow:0 10px 20px -8px #000,0 0 0 1px #ffffff1f inset,0 1px 0 #ffffff30 inset;font-weight:800;font-size:19px;letter-spacing:1px;color:#e6edf7;transition:transform .1s,box-shadow .15s}
+#ok.p{transform:scale(.94);background:radial-gradient(circle at 50% 28%,#59b8ff,#2f7df6 70%);color:#fff;box-shadow:0 0 30px -4px #38d0ff}
+#pad.touch .d,#pad.touch #ok{opacity:0;pointer-events:none}
+#hint{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:var(--mute);font-size:14px;font-weight:600;padding:24%}
+#pad.touch #hint{display:grid}
+#dot{position:absolute;width:70px;height:70px;margin:-35px;border-radius:50%;background:radial-gradient(#38d0ffaa,#38d0ff00 70%);opacity:0;pointer-events:none}
+
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.keys button{height:56px;border-radius:28px;display:grid;place-items:center;color:#d5deeb;background:linear-gradient(180deg,#1d2638,#141c2b);border:1px solid var(--line);box-shadow:0 8px 16px -12px #000;transition:transform .1s,color .15s}
+.keys button:active{transform:scale(.95);color:var(--acc2)}
+.keys button.play{background:linear-gradient(180deg,#3489ff,#2468d6);color:#fff;border-color:#ffffff2a;box-shadow:0 10px 24px -10px #2f7df6}
+.keys button.play:active{color:#fff}
+
+h2{font-size:14px;color:var(--mute);font-weight:700;margin:24px 2px 12px}
+#apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#apps button{position:relative;height:60px;border-radius:18px;font-size:19px;overflow:hidden;box-shadow:0 12px 22px -14px #000;transition:transform .1s}
+#apps button:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffffff24,transparent 50%);pointer-events:none}
+#apps button:active{transform:scale(.96)}
+.pv{display:block;font-weight:800;letter-spacing:-.3px;line-height:1}.pv i{display:block;width:44%;height:6px;margin:1px auto 0;border-bottom:2.5px solid #7fd0ff;border-radius:0 0 50% 50%}
+.nf{display:block;font-weight:800;letter-spacing:1px;transform:scaleY(1.2)}
+.tm{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;letter-spacing:-.3px}.tm svg{color:#7aa2ff}
+.yt{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;letter-spacing:-.8px}
+
+/* Feuilles */
+dialog{width:min(100%,440px);max-width:100%;margin:auto auto 0;border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;background:#0f1726;color:var(--ink);padding:10px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px #0009}
+dialog[open]{animation:up .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+dialog::backdrop{background:#02040acc}
+.grab{width:40px;height:5px;border-radius:3px;background:#ffffff26;margin:0 auto 14px}
+dialog h3{margin:0;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.4px}
+dialog p{margin:6px 0 4px;color:var(--mute);font-size:15px}
+.step{display:flex;gap:12px;margin-top:18px}
+.step>b{flex:none;width:28px;height:28px;border-radius:14px;display:grid;place-items:center;background:#2f7df622;color:#7fb2ff;font-size:14px}
+.step>div{flex:1}
+.step h4{margin:2px 0 8px;font-size:16px}
+input{-webkit-user-select:text;user-select:text;width:100%;height:52px;border-radius:16px;border:1px solid #ffffff1f;background:#070b14;color:var(--ink);font:600 17px Manrope,system-ui,sans-serif;padding:0 16px}
+#pin{letter-spacing:18px;text-align:center;font-size:28px;font-weight:800;padding-left:34px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.b{flex:1 1 130px;min-height:48px;border-radius:16px;background:#1c263a;border:1px solid var(--line);font-weight:700;padding:0 14px}
+.b.main{background:linear-gradient(180deg,#3489ff,#2468d6);border-color:#ffffff2a;color:#fff}
+#found{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#found:empty{display:none}
+#found button{min-height:40px;padding:0 14px;border-radius:20px;background:#2f7df622;color:#a9cbff;font-weight:700}
+#msg{min-height:22px;font-size:14px;font-weight:700;margin-top:14px}
+#msg.ok{color:var(--ok)}#msg.bad{color:var(--bad)}
+small{display:block;color:var(--mute);font-size:13px;margin-top:12px;line-height:1.45}
+/* Onglets Clim / Télé (dans l'appli) */
+#tabs{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 20px calc(8px + env(safe-area-inset-bottom));background:#0b111cf0;border-top:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+body.tabs #tabs{display:block}
+body.tabs #app{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+#tabs div{display:flex;max-width:360px;margin:0 auto;padding:4px;border-radius:26px;background:#ffffff0f}
+#tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:22px;font-weight:700;font-size:15px;color:var(--mute)}
+#tabs button[aria-selected=true]{background:linear-gradient(180deg,#3489ff,#2468d6);color:#fff;box-shadow:0 6px 16px -6px #2f7df6}
+body.clim{color-scheme:light dark;background:light-dark(#fff,#0e1114)}
+body.clim #tabs{background:light-dark(#fffffff0,#0e1114f0);border-top-color:light-dark(#dfe4e9,#262d34)}
+body.clim #tabs div{background:light-dark(#eef1f4,#1c2228)}
+body.clim #tabs button{color:light-dark(#5b6670,#9aa6b0)}
+body.clim #tabs button[aria-selected=true]{color:#fff}
+#climf{display:none;position:fixed;left:0;right:0;top:0;width:100%;height:calc(100% - 62px - env(safe-area-inset-bottom));border:0;z-index:10;background:transparent}
+body.clim #climf{display:block}
+body.clim #app{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <h1>Ma télé</h1>
+      <div id="st" class="demo"><i></i><span>Démo</span></div>
+    </div>
+    <button class="round" id="gear" aria-label="Réglages">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <div id="tv" aria-hidden="true">
+    <div id="halo"></div>
+    <div id="frame"><div id="scr">
+      <div id="ui">
+        <div id="nav"><b>Accueil</b><span>Films</span><span>Séries</span><span>Applis</span><span id="clock"></span></div>
+        <div id="hero"><p><span id="heroT">À la une</span><small>Sélection du soir</small></p></div>
+        <div class="row" id="r0"></div><div class="row" id="r1"></div>
+      </div>
+      <div id="splash"><span></span></div>
+      <div id="toast"></div>
+      <div id="gloss"></div>
+    </div></div>
+    <div id="stand"></div>
+  </div>
+
+  <section id="remote">
+    <div id="top">
+      <button class="cap on" id="pw" aria-label="Allumer ou mettre en veille">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>
+      </button>
+      <div id="modes" role="group" aria-label="Mode du pavé">
+        <button id="mArrows" aria-pressed="true">Flèches</button>
+        <button id="mTouch" aria-pressed="false">Glisser</button>
+      </div>
+      <button class="cap" id="kbd" aria-label="Écrire sur la télé">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg>
+      </button>
+    </div>
+
+    <div id="pad">
+      <div id="ring"></div>
+      <button class="d" id="u" data-k="dpad_up" aria-label="Haut"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 7l6 8H6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button class="d" id="r" data-k="dpad_right" aria-label="Droite"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17 12l-8 6V6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button class="d" id="dn" data-k="dpad_down" aria-label="Bas"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17l-6-8h12z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button class="d" id="l" data-k="dpad_left" aria-label="Gauche"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 12l8-6v12z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button id="ok" data-k="select">OK</button>
+      <div id="hint">Glisse pour bouger, touche pour valider</div>
+      <div id="dot"></div>
+    </div>
+
+    <div class="keys">
+      <button data-k="back" aria-label="Retour"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button data-k="home" aria-label="Accueil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+      <button data-k="menu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button data-m="back" aria-label="Retour rapide"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M11 6v12L3 12zM20 6v12l-8-6z"/></svg></button>
+      <button data-m="play" class="play" aria-label="Lecture ou pause"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5v14l9-7z"/><rect x="14" y="5" width="3" height="14" rx="1"/><rect x="19" y="5" width="3" height="14" rx="1"/></svg></button>
+      <button data-m="forward" aria-label="Avance rapide"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M13 6v12l8-6zM4 6v12l8-6z"/></svg></button>
+    </div>
+
+    <h2>Applis</h2>
+    <div id="apps"></div>
+  </section>
+</div>
+
+<dialog id="setup">
+  <div class="grab"></div>
+  <h3>Relier le Fire TV</h3>
+  <p>L'iPhone et le Fire TV doivent être sur le Wi-Fi de la Livebox. Rien ne sort de chez toi.</p>
+  <div class="step"><b>1</b><div>
+    <h4>Trouver le Fire TV</h4>
+    <input id="ip" inputmode="decimal" placeholder="192.168.1.23" autocomplete="off" aria-label="Adresse du Fire TV">
+    <div class="btns"><button class="b" id="scan">Chercher</button><button class="b" id="saveIp">Enregistrer</button></div>
+    <div id="found"></div>
+  </div></div>
+  <div class="step"><b>2</b><div>
+    <h4>Taper le code de la télé</h4>
+    <button class="b main" id="showPin" style="width:100%">Afficher le code sur la télé</button>
+    <input id="pin" inputmode="numeric" maxlength="4" placeholder="····" autocomplete="one-time-code" aria-label="Code à 4 chiffres" style="margin-top:10px">
+    <div class="btns"><button class="b main" id="verify">Valider le code</button><button class="b" id="close1">Fermer</button></div>
+  </div></div>
+  <div id="msg" role="status"></div>
+  <small>L'adresse est aussi dans le Fire TV : Paramètres, Mon Fire TV, À propos, Réseau. Le volume reste sur la vraie télécommande, le Fire TV ne le partage pas sur le réseau.</small>
+</dialog>
+
+<dialog id="type">
+  <div class="grab"></div>
+  <h3>Écrire sur la télé</h3>
+  <p>Ouvre d'abord une barre de recherche sur la télé, puis tape ici.</p>
+  <input id="txt" placeholder="Nom d'un film, d'une série…" autocomplete="off" enterkeyhint="send" style="margin-top:14px">
+  <div class="btns"><button class="b main" id="sendTxt">Envoyer</button><button class="b" id="close2">Fermer</button></div>
+</dialog>
+
+<nav id="tabs"><div role="tablist" aria-label="Appareil">
+  <button role="tab" id="tClim" aria-selected="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="4" width="20" height="9" rx="3"/><path d="M6 17c0 2 1 3 1 3M12 17v3M18 17c0 2-1 3-1 3"/></svg>Clim</button>
+  <button role="tab" id="tTv" aria-selected="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2.5"/><path d="M8 21h8"/></svg>Télé</button>
+</div></nav>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const YT = '<svg width="28" height="20" viewBox="0 0 28 20"><rect width="28" height="20" rx="6" fill="#ff0033"/><path d="M11 5.5l7.5 4.5-7.5 4.5z" fill="#fff"/></svg>';
+const APPS = [
+  {n:'Prime Video', h:'<span class="pv">prime video<i></i></span>', bg:'linear-gradient(180deg,#1f8bff,#0f5fd6)', c:'#1a73e8', fg:'#fff', pk:['com.amazon.avod','com.amazon.cloud9','com.amazon.firebat']},
+  {n:'Netflix', h:'<span class="nf">NETFLIX</span>', bg:'#141414', c:'#e50914', fg:'#e50914', pk:['com.netflix.ninja']},
+  {n:'TiviMate', h:'<span class="tm"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="1.5" y="4" width="19" height="12.5" rx="3"/><path d="M7 1l4 3 4-3"/></svg>TiviMate</span>', bg:'linear-gradient(160deg,#2b3550,#141a2b)', c:'#4c7dff', fg:'#fff', pk:['ar.tvplayer.tv']},
+  {n:'YouTube', h:'<span class="yt">'+YT+'YouTube</span>', bg:'#fff', c:'#ff0033', fg:'#111', pk:['com.amazon.firetv.youtube']}
+];
+const LABEL = {dpad_up:'Haut',dpad_down:'Bas',dpad_left:'Gauche',dpad_right:'Droite',select:'OK',home:'Accueil',back:'Retour',menu:'Menu',play:'Lecture / pause',forward:'Avance rapide',rew:'Retour rapide',wake:'Réveil'};
+$('apps').innerHTML = APPS.map((a,i)=>`<button data-a="${i}" aria-label="${a.n}" style="background:${a.bg};color:${a.fg}">${a.h}</button>`).join('');
+
+/* Affiches de démo */
+const POST = [
+  ['#ff7a59','#7b2ff7','Nuit d\'été'],['#00c9a7','#1e3a8a','Océan'],['#f9d423','#ff4e50','Désert'],['#43cea2','#185a9d','Montagnes'],['#ee9ca7','#5b247a','Aurore'],
+  ['#2f7df6','#0b1a3a','Polar'],['#f857a6','#ff5858','Comédie'],['#56ab2f','#1d3b1d','Forêt'],['#ffb347','#8e3b0a','Western'],['#8e9eab','#2c3e50','Brume']
+];
+const tileBg = ([a,b]) => `radial-gradient(circle at 72% 32%,#fff7 0 11%,transparent 12%),linear-gradient(168deg,transparent 60%,#0005 60.5%),linear-gradient(160deg,${a},${b})`;
+$('r0').innerHTML = POST.slice(0,5).map(p=>`<span class="t" style="background:${tileBg(p)}"></span>`).join('');
+$('r1').innerHTML = POST.slice(5).map(p=>`<span class="t" style="background:${tileBg(p)}"></span>`).join('');
+const tick = () => { const d = new Date(); $('clock').textContent = d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); };
+tick(); setInterval(tick, 30000);
+
+/* ---------- pont avec Scriptable (vraie commande) ou démo ---------- */
+let native = false, state = {ip:'', paired:false};
+const br = {q:[], wait:null, pend:{}, id:0};
+const flush = () => { if (br.wait && br.q.length) { const w = br.wait; br.wait = null; w(JSON.stringify(br.q.splice(0))); } };
+window.__wait = (cb, replies) => {
+  (replies||[]).forEach(r => { const p = br.pend[r.id]; if (p) { delete br.pend[r.id]; p(r); } });
+  br.wait = cb; flush();
+  setTimeout(() => { if (br.wait === cb) { br.wait = null; cb('[]'); } }, 300);
+};
+const call = (type, data={}) => new Promise(res => {
+  if (!native) return res({ok:true, demo:true});
+  const id = ++br.id; br.pend[id] = res; br.q.push({id,type,data}); flush();
+});
+
+function status(txt, cls) {
+  const st = $('st');
+  if (!txt) {
+    if (!native) { txt = 'Démo, rien n\'est envoyé'; cls = 'demo'; }
+    else if (!state.paired) { txt = 'Pas encore relié'; cls = 'bad'; }
+    else { txt = 'Fire TV relié'; cls = 'ok'; }
+  }
+  st.className = cls; st.lastChild.textContent = txt;
+}
+status();
+
+/* ---------- la télé dessinée ---------- */
+let focus = 0, tvOn = true, tt, rt;
+const glow = c => document.documentElement.style.setProperty('--glow', c);
+function show() {
+  document.querySelectorAll('.t').forEach((s,i)=>s.classList.toggle('f', i===focus));
+  const p = POST[focus]; $('hero').style.background = `linear-gradient(160deg,${p[0]},${p[1]})`;
+  $('heroT').textContent = p[2]; glow(p[0]);
+}
+show();
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('v'); clearTimeout(tt); tt = setTimeout(()=>e.classList.remove('v'), 900); }
+function splash(a) {
+  const s = $('splash');
+  if (a) { s.firstChild.innerHTML = a.h; s.style.background = a.bg; s.style.color = a.fg; glow(a.c); }
+  else show();
+  s.classList.toggle('v', !!a);
+}
+const ANG = {dpad_up:0,dpad_right:90,dpad_down:180,dpad_left:270};
+function ring(k) {
+  const r = $('ring'); r.style.background = `conic-gradient(from ${ANG[k]-35}deg,transparent 0deg,#38d0ff 35deg,transparent 70deg)`;
+  r.classList.add('v'); clearTimeout(rt); rt = setTimeout(()=>r.classList.remove('v'), 220);
+}
+function mirror(k) {
+  if (k in ANG) ring(k);
+  if (!tvOn) return;
+  if (k==='dpad_right' && focus%5<4) focus++;
+  if (k==='dpad_left' && focus%5>0) focus--;
+  if (k==='dpad_down' && focus<5) focus+=5;
+  if (k==='dpad_up' && focus>=5) focus-=5;
+  if (k==='home' || k==='back') splash(null); else if (k in ANG) show();
+  if (LABEL[k]) toast(LABEL[k]);
+}
+
+/* ---------- envoi ---------- */
+async function send(type, data, k) {
+  mirror(k);
+  const r = await call(type, data);
+  if (!r.ok) {
+    status(r.auth ? 'Code expiré, relie à nouveau' : (r.err || 'Fire TV injoignable'), 'bad');
+    if (r.auth) { state.paired = false; openSetup(); }
+  } else if (native) status();
+  return r;
+}
+const key = k => send('key', {action:k}, k);
+const media = m => send('media', {action:m}, m==='back'?'rew':m);
+
+document.querySelectorAll('.keys [data-k]').forEach(b => b.addEventListener('click', () => key(b.dataset.k)));
+document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => media(b.dataset.m)));
+$('apps').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = APPS[b.dataset.a];
+  if (!tvOn) $('pw').click();
+  splash(a); toast(a.n);
+  send('app', {pk:a.pk}, '');
+});
+
+/* pavé : appui maintenu = répétition */
+const pad = $('pad');
+pad.querySelectorAll('[data-k]').forEach(b => {
+  let t1, t2;
+  const stop = () => { clearTimeout(t1); clearInterval(t2); b.classList.remove('p'); };
+  b.addEventListener('pointerdown', e => {
+    if (pad.classList.contains('touch')) return;
+    e.preventDefault(); b.classList.add('p'); key(b.dataset.k);
+    if (b.dataset.k !== 'select') t1 = setTimeout(() => t2 = setInterval(() => key(b.dataset.k), 160), 420);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+  b.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); key(b.dataset.k); } });
+});
+
+/* mode glisser */
+let sx, sy, moved;
+const dot = $('dot');
+const place = e => { const r = pad.getBoundingClientRect(); dot.style.left = (e.clientX-r.left)+'px'; dot.style.top = (e.clientY-r.top)+'px'; };
+pad.addEventListener('pointerdown', e => {
+  if (!pad.classList.contains('touch')) return;
+  pad.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; moved = false; place(e); dot.style.opacity = 1;
+});
+pad.addEventListener('pointermove', e => {
+  if (!pad.classList.contains('touch') || sx == null) return;
+  place(e);
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.hypot(dx,dy) > 34) {
+    moved = true;
+    key(Math.abs(dx) > Math.abs(dy) ? (dx>0?'dpad_right':'dpad_left') : (dy>0?'dpad_down':'dpad_up'));
+    sx = e.clientX; sy = e.clientY;
+  }
+});
+pad.addEventListener('pointerup', () => {
+  if (!pad.classList.contains('touch') || sx == null) return;
+  if (!moved) key('select');
+  sx = null; dot.style.opacity = 0;
+});
+const mode = t => { pad.classList.toggle('touch', t); $('mTouch').setAttribute('aria-pressed', t); $('mArrows').setAttribute('aria-pressed', !t); try{localStorage.tvMode = t?'t':'a'}catch(e){} };
+$('mArrows').onclick = () => mode(false);
+$('mTouch').onclick = () => mode(true);
+try { if (localStorage.tvMode === 't') mode(true); } catch(e) {}
+
+/* marche / veille */
+$('pw').onclick = async () => {
+  tvOn = !tvOn;
+  $('pw').classList.toggle('on', tvOn); $('tv').classList.toggle('off', !tvOn);
+  if (!tvOn) { $('splash').classList.remove('v'); glow('#1a2233'); } else show();
+  await send(tvOn ? 'wake' : 'sleep', {}, tvOn ? 'wake' : '');
+};
+
+/* écrire */
+$('kbd').onclick = () => { $('type').showModal(); $('txt').focus(); };
+const sendText = async () => { const t = $('txt').value.trim(); if (!t) return; await send('text', {text:t}, ''); toast('« ' + t + ' »'); $('txt').value=''; $('type').close(); };
+$('sendTxt').onclick = sendText;
+$('txt').addEventListener('keydown', e => { if (e.key==='Enter') sendText(); });
+$('close2').onclick = () => $('type').close();
+
+/* réglages et appairage */
+const msg = (t, c='') => { $('msg').textContent = t; $('msg').className = c; };
+function openSetup() { $('ip').value = state.ip || ''; msg(native ? '' : 'Démo : dans l\'appli Scriptable, ces boutons parlent vraiment au Fire TV.'); if (!$('setup').open) $('setup').showModal(); }
+$('gear').onclick = openSetup;
+$('close1').onclick = () => $('setup').close();
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+$('saveIp').onclick = async () => { state.ip = $('ip').value.trim(); await call('setIp', {ip:state.ip}); msg('Adresse enregistrée', 'ok'); status(); };
+$('scan').onclick = async () => {
+  msg('Je cherche sur la Livebox… (10 s environ)');
+  const r = await call('scan', {});
+  const list = r.found || (r.demo ? ['192.168.1.23'] : []);
+  $('found').innerHTML = '';
+  list.forEach(ip => { const b = document.createElement('button'); b.textContent = ip; b.onclick = () => { $('ip').value = ip; $('saveIp').click(); }; $('found').append(b); });
+  msg(list.length ? 'Touche l\'adresse trouvée' : 'Rien trouvé : allume le Fire TV, ou tape l\'adresse', list.length ? 'ok' : 'bad');
+};
+$('showPin').onclick = async () => {
+  state.ip = $('ip').value.trim() || state.ip;
+  if (!state.ip && native) return msg('Mets d\'abord l\'adresse', 'bad');
+  msg('Regarde la télé…');
+  const r = await call('pinShow', {ip:state.ip});
+  r.ok ? (msg('Un code à 4 chiffres est sur la télé', 'ok'), $('pin').focus()) : msg(r.err || 'Le Fire TV ne répond pas', 'bad');
+};
+$('verify').onclick = async () => {
+  const pin = $('pin').value.trim();
+  if (!/^\d{4}$/.test(pin)) return msg('Le code fait 4 chiffres', 'bad');
+  const r = await call('pinVerify', {pin});
+  if (r.ok) { state.paired = true; status(); msg('C\'est relié !', 'ok'); setTimeout(() => $('setup').close(), 700); $('pin').value=''; }
+  else msg(r.err || 'Code refusé, redemande un code', 'bad');
+};
+/* ---------- onglets Clim / Télé ---------- */
+const hosted = /workers\.dev$/.test(location.hostname);
+let climSeen = '';
+function tab(t) {
+  document.body.classList.toggle('clim', t === 'clim');
+  $('tClim').setAttribute('aria-selected', t === 'clim'); $('tTv').setAttribute('aria-selected', t !== 'clim');
+  if (t === 'clim' && !$('climf')) { const f = document.createElement('iframe'); f.id = 'climf'; f.title = 'Ma clim'; f.src = '../'; document.body.prepend(f); }
+  try { localStorage.setItem('maison.tab', t); } catch(e) {}
+}
+function tabsOn() {
+  if (document.body.classList.contains('tabs')) return;
+  document.body.classList.add('tabs');
+  $('tClim').onclick = () => tab('clim'); $('tTv').onclick = () => tab('tv');
+  let t = 'tv'; try { t = localStorage.getItem('maison.tab') || 'tv'; } catch(e) {}
+  tab(t);
+  /* garde les réglages de la clim (relais, mot de passe) dans le trousseau de l'iPhone */
+  setInterval(() => { let c = ''; try { c = localStorage.getItem('clim.cfg') || ''; } catch(e) {}
+    if (c && c !== climSeen) { climSeen = c; if (native) call('saveClim', {cfg:c}); } }, 3000);
+}
+if (hosted) tabsOn();
+window.__init = s => {
+  native = true; state = s; status();
+  if (s.clim) { try { if (!localStorage.getItem('clim.cfg')) localStorage.setItem('clim.cfg', s.clim); climSeen = s.clim; } catch(e) {} }
+  if (s.tabs || hosted) tabsOn();
+  if (!s.paired && !document.body.classList.contains('clim')) openSetup();
+};
+}
+</script>
+</body>
+</html>

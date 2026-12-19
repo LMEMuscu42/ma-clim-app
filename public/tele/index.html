@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Installer Ma maison</title>
+<meta name="theme-color" content="#070b14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f1f5fb;--mute:#8c9ab0;--line:#ffffff14;--acc:#2f7df6;--ok:#3ddc97}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,sans-serif;background:radial-gradient(120% 50% at 50% 0%,#1a2c55 0%,#070b14 60%) fixed,#070b14;overflow-x:clip}
+main{max-width:520px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:40px;line-height:1.05;margin:8px 0 8px;font-weight:800;letter-spacing:-1px}
+.lead{color:#c3cede;margin:0 0 26px;font-size:17px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+li{display:flex;gap:14px;padding:18px;border-radius:24px;background:linear-gradient(180deg,#121a29,#0c121e);border:1px solid var(--line)}
+li>b{flex:none;width:34px;height:34px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(180deg,#3489ff,#2468d6);font-size:16px}
+li h2{margin:4px 0 6px;font-size:19px;line-height:1.2}
+li p{margin:0;color:var(--mute);font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin-top:12px;padding:0 20px;border-radius:16px;border:0;background:linear-gradient(180deg,#3489ff,#2468d6);color:#fff;font:700 16px Manrope,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn.alt{background:#1c263a;border:1px solid var(--line)}
+.btn:focus-visible{outline:3px solid #38d0ff;outline-offset:3px}
+pre{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#05080f;border:1px solid var(--line);color:#9fc2ff;font:12.5px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre}
+#qr{display:none;margin:0 0 26px;padding:18px;border-radius:24px;background:#fff;color:#0b1220;align-items:center;gap:18px}
+#qr p{margin:0;font-weight:700;font-size:17px}
+#qr small{display:block;font-weight:500;color:#4b5565;font-size:14px;margin-top:4px}
+@media (hover:hover) and (min-width:700px){#qr{display:flex}}
+.ok{color:var(--ok)!important;font-weight:700}
+footer{margin-top:26px;color:var(--mute);font-size:14px}
+footer a{color:#9fc2ff}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ma maison</h1>
+  <p class="lead">La clim et la télé dans une seule appli sur ton iPhone. 4 étapes, une seule fois.</p>
+
+  <div id="qr"><div id="code"></div><div><p>Ouvre cette page sur ton iPhone</p><small>Vise le code avec l'appareil photo.</small></div></div>
+
+  <ol>
+    <li><b>1</b><div>
+      <h2>Installe Scriptable</h2>
+      <p>Appli gratuite qui fait tourner ton appli.</p>
+      <a class="btn" href="https://apps.apple.com/app/scriptable/id1405459188">Ouvrir l'App Store</a>
+    </div></li>
+    <li><b>2</b><div>
+      <h2>Copie l'installateur</h2>
+      <p>Un petit bout de code qui télécharge l'appli.</p>
+      <button class="btn" id="copy">Copier</button>
+      <pre id="snip"></pre>
+    </div></li>
+    <li><b>3</b><div>
+      <h2>Colle-le dans Scriptable</h2>
+      <p>Ouvre Scriptable, touche <b>+</b> en haut à droite, colle, puis touche <b>▶</b> en bas. « Ma maison » s'installe et s'ouvre.</p>
+    </div></li>
+    <li><b>4</b><div>
+      <h2>Relie le Fire TV</h2>
+      <p>Onglet Télé, télé allumée, iPhone sur le Wi-Fi de la Livebox : <b>Chercher</b>, puis <b>Afficher le code sur la télé</b>, et tape les 4 chiffres.</p>
+    </div></li>
+  </ol>
+
+  <footer>
+    Ensuite : widget Scriptable sur l'écran d'accueil, ou « Dis Siri, … » avec un raccourci. L'appli se met à jour toute seule.
+    <br><a href="app.html">Voir l'appli dans le navigateur</a>
+  </footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+const snip = `// Installe « Ma maison » (clim + télé)
+const code = await new Request("${base}ma-tele.js").loadString();
+const fm = module.filename.includes("Mobile Documents") ? FileManager.iCloud() : FileManager.local();
+const dest = fm.joinPath(fm.documentsDirectory(), "Ma maison.js");
+fm.writeString(dest, code);
+if (module.filename !== dest) fm.remove(module.filename);
+Safari.open("scriptable:///run/" + encodeURIComponent("Ma maison"));`;
+document.getElementById('snip').textContent = snip;
+const b = document.getElementById('copy');
+b.onclick = async () => {
+  try { await navigator.clipboard.writeText(snip); b.textContent = 'Copié ✓'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById('snip')); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Sélectionné : fais Copier'; }
+};
+try { const q = qrcode(0, 'M'); q.addData(location.href); q.make(); document.getElementById('code').innerHTML = q.createSvgTag({cellSize:4, margin:0}); } catch (e) {}
+}
+</script>
+</body>
+</html>
