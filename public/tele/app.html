@@ -134,6 +134,9 @@ body.clim #tabs button[aria-selected=true]{color:#fff}
 #climf{display:none;position:fixed;left:0;right:0;top:0;width:100%;height:calc(100% - 70px - env(safe-area-inset-bottom));border:0;z-index:10;background:transparent}
 body.clim #climf{display:block}
 body.clim #app{display:none}
+/* Dans Scriptable, la croix et le bouton partager flottent en haut : on laisse la place */
+body.native #app{padding-top:max(108px,calc(env(safe-area-inset-top) + 52px))}
+body.native #climf{top:max(100px,calc(env(safe-area-inset-top) + 44px));height:calc(100% - max(100px,calc(env(safe-area-inset-top) + 44px)) - 70px - env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -452,7 +455,7 @@ function tabsOn() {
 }
 if (hosted) tabsOn();
 window.__init = s => {
-  native = true; state = s; status();
+  native = true; document.body.classList.add('native'); state = s; status();
   if (s.clim) { try { if (!localStorage.getItem('clim.cfg')) localStorage.setItem('clim.cfg', s.clim); climSeen = s.clim; } catch(e) {} }
   if (s.tabs || hosted) tabsOn();
 };
