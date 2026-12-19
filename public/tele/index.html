@@ -75,7 +75,8 @@ const code = await new Request("${base}ma-tele.js").loadString();
 const fm = module.filename.includes("Mobile Documents") ? FileManager.iCloud() : FileManager.local();
 const dest = fm.joinPath(fm.documentsDirectory(), "Ma maison.js");
 fm.writeString(dest, code);
-if (module.filename !== dest) fm.remove(module.filename);
+if (module.filename !== dest) try { fm.remove(module.filename); } catch (e) {}
+const a = new Alert(); a.title = "Ma maison est installée"; a.addAction("Ouvrir"); await a.present();
 Safari.open("scriptable:///run/" + encodeURIComponent("Ma maison"));`;
 document.getElementById('snip').textContent = snip;
 const b = document.getElementById('copy');
