@@ -53,7 +53,7 @@ footer a{color:#9fc2ff}
     </div></li>
     <li><b>3</b><div>
       <h2>Colle-le dans Scriptable</h2>
-      <p>Ouvre Scriptable, touche <b>+</b> en haut à droite, colle, puis touche <b>▶</b> en bas. « Ma maison » s'installe et s'ouvre.</p>
+      <p>Ouvre Scriptable, touche <b>+</b> en haut à droite, colle, puis touche <b>▶</b> en bas. « Ma maison » s'installe et s'ouvre. Ce petit script peut ensuite être supprimé.</p>
     </div></li>
     <li><b>4</b><div>
       <h2>Relie le Fire TV</h2>
@@ -75,8 +75,7 @@ const code = await new Request("${base}ma-tele.js").loadString();
 const fm = module.filename.includes("Mobile Documents") ? FileManager.iCloud() : FileManager.local();
 const dest = fm.joinPath(fm.documentsDirectory(), "Ma maison.js");
 fm.writeString(dest, code);
-if (module.filename !== dest) try { fm.remove(module.filename); } catch (e) {}
-const a = new Alert(); a.title = "Ma maison est installée"; a.addAction("Ouvrir"); await a.present();
+const a = new Alert(); a.title = "Ma maison est installée"; a.message = "Tu pourras supprimer ce petit script ensuite."; a.addAction("Ouvrir"); await a.present();
 Safari.open("scriptable:///run/" + encodeURIComponent("Ma maison"));`;
 document.getElementById('snip').textContent = snip;
 const b = document.getElementById('copy');
