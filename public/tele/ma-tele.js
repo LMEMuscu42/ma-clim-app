@@ -10,7 +10,7 @@
 // En widget : petit = clim ; moyen = clim + 4 touches télé.
 // Depuis Raccourcis / Siri : paramètre = home, back, play, sleep, wake, netflix, youtube, prime, tivimate, clim (marche/arrêt)…
 
-const VERSION = 7;
+const VERSION = 8;
 const BASE = "https://ma-clim-app.lmemuscu42.workers.dev/";
 const UPDATE_URL = BASE + "tele/ma-tele.js";
 const API_KEY = "0987654321"; // clé fixe de l'appli Fire TV (ce n'est pas un secret)
@@ -156,8 +156,9 @@ async function climApi(path) {
 async function climToggle() {
   const st = await climApi("/status");
   if (!st.ok) return { ok: false, err: st.error };
-  const r = await climApi(`/toggle?power=${st.state.power ? "off" : "on"}`);
-  return r.ok ? { ok: true } : { ok: false, err: r.error };
+  const on = !st.state.power;
+  const r = await climApi(`/toggle?power=${on ? "on" : "off"}`);
+  return r.ok ? { ok: true, msg: on ? "Clim allumée" : "Clim éteinte" } : { ok: false, err: "Clim : " + (r.error || "erreur") };
 }
 
 // ---------- widget ----------
@@ -234,7 +235,7 @@ if (config.runsInWidget) {
 } else if (cmd) {
   const r = await quick(cmd);
   if (config.runsWithSiri) Speech.speak(r && r.ok ? "C'est fait" : (r && r.err) || "Ça n'a pas marché");
-  else if (!(r && r.ok)) { const al = new Alert(); al.title = "Oups"; al.message = (r && r.err) || "Ça n'a pas marché"; al.addAction("OK"); await al.present(); }
+  else if (!(r && r.ok) || r.msg) { const al = new Alert(); al.title = r && r.ok ? r.msg : "Oups"; al.message = r && r.ok ? "Le widget se mettra à jour dans quelques minutes." : (r && r.err) || "Ça n'a pas marché"; al.addAction("OK"); await al.present(); }
   Script.setShortcutOutput(r && r.ok ? "ok" : (r && r.err) || "erreur");
   Script.complete();
 } else {
