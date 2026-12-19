@@ -28,7 +28,9 @@ const CODES = {
   health: 'health',
 };
 // valeur de l'appli -> valeur Tuya (vérifié sur la clim Airton le 19/12 : mode heat/fan, ventilation mid)
-const MODES = { auto: 'auto', cold: 'cold', hot: 'heat', wet: 'wet', wind: 'fan' };
+// Sur cette Airton, Tuya a inversé froid et chaud dans son jeu d'instructions standard
+// (constaté par Quentin le 19/12 : « Froid » chauffait). On compense ici.
+const MODES = { auto: 'auto', cold: 'heat', hot: 'cold', wet: 'wet', wind: 'fan' };
 const FANS = { auto: 'auto', low: 'low', middle: 'mid', high: 'high' };
 // valeurs Tuya en plus -> bouton le plus proche dans l'appli
 const FANS_BACK = { low_mid: 'low', mid_high: 'high', mute: 'low', middle: 'middle' };
